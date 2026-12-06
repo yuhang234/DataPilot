@@ -1,7 +1,7 @@
 import pytest
-from pydantic import ValidationError
 
 from module_rag.entity.vo.rag_vo import RetrievalReq
+from pydantic import ValidationError
 
 
 @pytest.mark.parametrize('top_k', [1, 5, 100])
