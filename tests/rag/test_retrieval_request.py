@@ -1,5 +1,4 @@
 import pytest
-
 from module_rag.entity.vo.rag_vo import RetrievalReq
 from pydantic import ValidationError
 
