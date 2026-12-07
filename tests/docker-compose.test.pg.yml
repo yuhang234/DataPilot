@@ -50,7 +50,10 @@ services:
       ruoyi-redis:
         condition: service_healthy
     networks:
-      - ruoyi-network-test
+      ruoyi-network-test:
+        aliases:
+          # Nginx 配置使用该 DNS 名称；容器服务名仍保持 ruoyi-backend-pg。
+          - datapilot-backend-pg
 
   # PostgreSQL服务
   ruoyi-pg:
