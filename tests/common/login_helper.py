@@ -52,6 +52,7 @@ if __name__ == '__main__':
     helper = LoginHelper()
     token = helper.login()
     if token:
-        print(f'获取到token: {token}')
+        # Never write bearer credentials to terminal history or CI logs.
+        print('获取到登录凭据')
     else:
         print('登录失败')
