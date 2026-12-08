@@ -25,6 +25,7 @@ class LoginHelper:
         每次请求设置有限超时，避免测试套件因认证服务无响应而无限挂起。
         """
         for _attempt in range(max_retries):
+            # 在测试环境中，验证码已禁用，所以直接登录
             login_data = {'username': username, 'password': password}
             headers = {'Content-Type': 'application/x-www-form-urlencoded', 'Referer': f'{self.base_url}/login'}
 
@@ -42,7 +43,9 @@ class LoginHelper:
             http_ok = 200
             if response.status_code == http_ok:
                 result = response.json()
+                # 检查登录是否成功 - 可能是 code=200 或 success=true
                 if result.get('code') == http_ok or result.get('success'):
+                    # 尝试从不同可能的位置获取token
                     token = result.get('token')
                     if not token:
                         token = result.get('data', {}).get('token')
@@ -60,6 +63,7 @@ class LoginHelper:
         return None
 
 
+# 使用示例
 if __name__ == '__main__':
     helper = LoginHelper()
     token = helper.login()
