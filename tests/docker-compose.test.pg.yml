@@ -27,6 +27,7 @@ services:
     environment:
       TRANSPORT_CRYPTO_ENABLED: "false"
       TRANSPORT_CRYPTO_MODE: "off"
+      APP_DISABLE_SWAGGER: "true"
       # 镜像内 .env.dockerpg 默认指向 datapilot-* 生产坐标(测试网里不存在)→ 必须覆盖到测试中间件,
       # 否则后端起来连不上库/缓存,/captchaImage 一直不响应,卡在“Wait for services to be ready”。
       DB_TYPE: postgresql
