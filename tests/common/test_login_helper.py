@@ -1,0 +1,28 @@
+from unittest.mock import Mock
+
+import requests
+
+from common.login_helper import LoginHelper
+
+
+def test_login_uses_finite_request_timeout(monkeypatch) -> None:
+    helper = LoginHelper()
+    response = Mock(status_code=200)
+    response.json.return_value = {'code': 200, 'token': 'test-token'}
+    post = Mock(return_value=response)
+    monkeypatch.setattr(helper.session, 'post', post)
+
+    assert helper.login(timeout=2.5) == 'test-token'
+    assert post.call_args.kwargs['timeout'] == 2.5
+
+
+def test_login_retries_after_request_timeout(monkeypatch) -> None:
+    helper = LoginHelper()
+    response = Mock(status_code=200)
+    response.json.return_value = {'code': 200, 'token': 'test-token'}
+    post = Mock(side_effect=[requests.Timeout, response])
+    monkeypatch.setattr(helper.session, 'post', post)
+
+    assert helper.login(max_retries=2) == 'test-token'
+    assert post.call_count == 2
+    assert all(call.kwargs['timeout'] == 15.0 for call in post.call_args_list)
