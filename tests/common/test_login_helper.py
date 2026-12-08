@@ -1,5 +1,6 @@
 from unittest.mock import Mock
 
+import pytest
 import requests
 
 from common.login_helper import LoginHelper
@@ -26,3 +27,11 @@ def test_login_retries_after_request_timeout(monkeypatch) -> None:
     assert helper.login(max_retries=2) == 'test-token'
     assert post.call_count == 2
     assert all(call.kwargs['timeout'] == 15.0 for call in post.call_args_list)
+
+
+@pytest.mark.parametrize('timeout', [0, -1, float('inf'), float('nan')])
+def test_login_rejects_non_finite_or_non_positive_timeout(timeout: float) -> None:
+    helper = LoginHelper()
+
+    with pytest.raises(ValueError, match='timeout must be a finite positive number'):
+        helper.login(timeout=timeout)
