@@ -24,6 +24,9 @@ class LoginHelper:
 
         每次请求设置有限超时，避免测试套件因认证服务无响应而无限挂起。
         """
+        if not math.isfinite(timeout) or timeout <= 0:
+            raise ValueError('timeout must be a finite positive number')
+
         for _attempt in range(max_retries):
             # 在测试环境中，验证码已禁用，所以直接登录
             login_data = {'username': username, 'password': password}
