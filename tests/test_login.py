@@ -68,8 +68,11 @@ async def test_login_flow_with_playwright() -> None:
         # 访问登录页面
         await page.goto(Config.frontend_url + '/login')
 
-        # 等待页面加载
+        # 等待登录页异步读取后端验证码开关。
+        # 测试栈通过 disable_captcha.sql 关闭验证码；若不等待该请求，
+        # 前端初始 captchaEnabled=true 会暂时要求验证码，表单校验会阻止登录请求。
         await page.wait_for_selector('input[placeholder="账号"]')
+        await page.locator('input[placeholder="验证码"]').wait_for(state='detached', timeout=10000)
 
         # 输入用户名和密码
         await page.fill('input[placeholder="账号"]', 'admin')
