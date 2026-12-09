@@ -27,12 +27,16 @@ class TaskManagementTest(BasePageTest):
 
         await dialog.get_by_role('textbox', name='任务名称').fill(name)
 
-        # 选择任务模板(PythonTask -> 动态配置, 触发低代码渲染)
         await dialog.locator("label:has-text('任务模板') + div .el-select").click()
         await self.page.get_by_role('option', name='Python脚本任务 (PythonTask)').click()
 
-        # 低代码渲染出的「Python代码」字段(按占位符定位)
-        await dialog.get_by_placeholder('需定义 run(params, logger) 函数').fill(code)
+        # CodeEditor 基于 Monaco，不会把 placeholder 渲染成原生输入框。
+        # 等待编辑器挂载后聚焦编辑区，再通过键盘替换默认代码。
+        editor = dialog.locator('.monaco-editor').last
+        await editor.wait_for(state='visible')
+        await editor.click()
+        await self.page.keyboard.press('Control+A')
+        await self.page.keyboard.insert_text(code)
 
         await dialog.get_by_role('button', name='确 定').click()
         await self.wait_for_selector("div:has-text('新增成功')", timeout=10000)
