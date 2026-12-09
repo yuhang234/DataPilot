@@ -71,11 +71,12 @@ class DictManagementTest(BasePageTest):
         """管理字典数据"""
         # 1. 进入字典数据页面
         # 点击字典类型链接
-        row = self.page.locator('tbody tr').first
-        await row.get_by_role('link', name=dict_type).click()
+        # The dict type is an <a> with a click handler but no href, so it has no implicit link role.
+        dict_type_trigger = self.page.locator('a.link-type').filter(has_text=dict_type)
+        await dict_type_trigger.click()
 
         # 等待页面切换（Playwright在SPA中通常不需要处理多标签页，除非新开tab）
-        # 这里是 router-link，应该是页内跳转
+        # The click handler opens the data drawer within the current page.
         # 检查是否到了字典数据页面
         # 或者等待URL变化，或者等待特定元素
         # data.vue 有 "关闭" 按钮
