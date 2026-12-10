@@ -54,6 +54,13 @@ class TaskManagementTest(BasePageTest):
         await self.page.get_by_role('button', name='确定').click()
         await self.wait_for_selector("div:has-text('已触发执行')", timeout=10000)
 
+        # runTask opens the execution-log dialog automatically. Close it explicitly
+        # before opening the records drawer or interacting with the page underneath.
+        log_dialog = self.page.locator('.el-dialog:has(.log-toolbar)')
+        await log_dialog.wait_for(state='visible')
+        await log_dialog.locator('.el-dialog__headerbtn').click()
+        await log_dialog.wait_for(state='hidden')
+
     async def open_records_drawer(self, name: str) -> None:
         """点击「记录」打开执行记录抽屉"""
         await self.search_task(name)
