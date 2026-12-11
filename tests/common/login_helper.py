@@ -1,3 +1,5 @@
+import math
+
 import requests
 
 from common.config import Config
@@ -12,17 +14,36 @@ class LoginHelper:
         self.base_url = base_url
         self.session = requests.Session()
 
-    def login(self, username: str = 'admin', password: str = 'admin123', max_retries: int = 3) -> str | None:
+    def login(
+        self,
+        username: str = 'admin',
+        password: str = 'admin123',
+        max_retries: int = 3,
+        timeout: float = 15.0,
+    ) -> str | None:
         """
-        执行登录操作（在测试环境中，验证码已禁用）
+        执行登录操作（在测试环境中，验证码已禁用）。
+
+        每次请求设置有限超时，避免测试套件因认证服务无响应而无限挂起。
         """
+        if not math.isfinite(timeout) or timeout <= 0:
+            raise ValueError('timeout must be a finite positive number')
+
         for _attempt in range(max_retries):
             # 在测试环境中，验证码已禁用，所以直接登录
             login_data = {'username': username, 'password': password}
-
             headers = {'Content-Type': 'application/x-www-form-urlencoded', 'Referer': f'{self.base_url}/login'}
 
-            response = self.session.post(f'{Config.backend_url}/login', data=login_data, headers=headers)
+            try:
+                response = self.session.post(
+                    f'{Config.backend_url}/login',
+                    data=login_data,
+                    headers=headers,
+                    timeout=timeout,
+                )
+            except requests.Timeout:
+                print('登录请求超时')
+                continue
 
             http_ok = 200
             if response.status_code == http_ok:
@@ -30,16 +51,18 @@ class LoginHelper:
                 # 检查登录是否成功 - 可能是 code=200 或 success=true
                 if result.get('code') == http_ok or result.get('success'):
                     # 尝试从不同可能的位置获取token
-                    token = result.get('token')  # 直接在根级别
+                    token = result.get('token')
                     if not token:
-                        token = result.get('data', {}).get('token')  # 在data对象内
+                        token = result.get('data', {}).get('token')
 
                     if token:
                         print('登录成功')
                         return token
-                    print(f'登录失败: 响应中未找到token - {result}')
+                    # Never log raw authentication responses; they may contain tokens or personal data.
+                    print('登录失败: 响应中未找到token')
                 else:
-                    print(f'登录失败: {result.get("msg", "未知错误")}')
+                    # Server messages are untrusted and may echo submitted credentials or PII.
+                    print('登录失败: 服务端拒绝登录')
             else:
                 print(f'登录请求失败: 状态码 {response.status_code}')
 
@@ -52,6 +75,7 @@ if __name__ == '__main__':
     helper = LoginHelper()
     token = helper.login()
     if token:
-        print(f'获取到token: {token}')
+        # Never write bearer credentials to terminal history or CI logs.
+        print('获取到登录凭据')
     else:
         print('登录失败')
