@@ -58,9 +58,11 @@ class LoginHelper:
                     if token:
                         print('登录成功')
                         return token
-                    print(f'登录失败: 响应中未找到token - {result}')
+                    # Never log raw authentication responses; they may contain tokens or personal data.
+                    print('登录失败: 响应中未找到token')
                 else:
-                    print(f'登录失败: {result.get("msg", "未知错误")}')
+                    # Server messages are untrusted and may echo submitted credentials or PII.
+                    print('登录失败: 服务端拒绝登录')
             else:
                 print(f'登录请求失败: 状态码 {response.status_code}')
 
