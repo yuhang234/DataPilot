@@ -36,6 +36,7 @@ def test_login_rejects_non_finite_or_non_positive_timeout(timeout: float) -> Non
     with pytest.raises(ValueError, match='timeout must be a finite positive number'):
         helper.login(timeout=timeout)
 
+
 def test_login_does_not_log_server_error_message(monkeypatch, capsys) -> None:
     helper = LoginHelper()
     response = Mock(status_code=200)
@@ -52,7 +53,10 @@ def test_login_does_not_log_server_error_message(monkeypatch, capsys) -> None:
 def test_login_does_not_log_raw_response_when_token_missing(monkeypatch, capsys) -> None:
     helper = LoginHelper()
     response = Mock(status_code=200)
-    response.json.return_value = {'code': 200, 'data': {'token': None, 'secret': 'sensitive-token'}}
+    response.json.return_value = {
+        'code': 200,
+        'data': {'token': None, 'secret': 'sensitive-token'},
+    }
     monkeypatch.setattr(helper.session, 'post', Mock(return_value=response))
 
     assert helper.login(max_retries=1) is None
