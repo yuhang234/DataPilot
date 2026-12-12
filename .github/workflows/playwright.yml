@@ -89,7 +89,7 @@ jobs:
         if: always()
         run: |
           # Restore original Dockerfile.my after test
-          mv "$GITHUB_WORKSPACE/api/Dockerfile.my.bak" "$GITHUB_WORKSPACE/api/Dockerfile.my"
+          mv api/Dockerfile.my.bak api/Dockerfile.my
 
   pg-test:
     runs-on: ubuntu-latest
@@ -171,4 +171,4 @@ jobs:
         if: always()
         run: |
           # Restore original Dockerfile.pg after test
-          mv "$GITHUB_WORKSPACE/api/Dockerfile.pg.bak" "$GITHUB_WORKSPACE/api/Dockerfile.pg"
+          mv api/Dockerfile.pg.bak api/Dockerfile.pg
