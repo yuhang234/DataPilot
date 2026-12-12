@@ -4,7 +4,7 @@ on:
   push:
     branches: [master, integration/ci-dependency-web-test-fixes]
   pull_request:
-    branches: [master]
+    branches: [master, integration/ci-dependency-web-test-fixes]
 
 jobs:
   mysql-test:
