@@ -42,7 +42,7 @@ jobs:
           cp api/Dockerfile.my api/Dockerfile.my.bak
           # Create temporary Dockerfile with target Python version and default PyPI index
           sed -e "s/FROM python:3.10/FROM python:${{ matrix.python-version }}/g" \
-              -e 's| -i https://pypi.tuna.tsinghua.edu.cn/simple||g' \
+              -e 's| -i https://mirrors.aliyun.com/pypi/simple/||g' \
               api/Dockerfile.my.bak > api/Dockerfile.my
 
       - name: Start services with docker-compose
@@ -124,7 +124,7 @@ jobs:
           cp api/Dockerfile.pg api/Dockerfile.pg.bak
           # Create temporary Dockerfile with target Python version and default PyPI index
           sed -e "s/FROM python:3.10/FROM python:${{ matrix.python-version }}/g" \
-              -e 's| -i https://pypi.tuna.tsinghua.edu.cn/simple||g' \
+              -e 's| -i https://mirrors.aliyun.com/pypi/simple/||g' \
               api/Dockerfile.pg.bak > api/Dockerfile.pg
 
       - name: Start services with docker-compose
