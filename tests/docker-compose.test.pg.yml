@@ -4,6 +4,9 @@ services:
     build:
       context: ../web
       dockerfile: Dockerfile
+      # CI 使用官方 npm registry，避免镜像同步延迟导致 ETARGET。
+      args:
+        NPM_REGISTRY: https://registry.npmjs.org
     image: ruoyi-frontend:latest
     container_name: ruoyi-frontend-test
     ports:
