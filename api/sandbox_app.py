@@ -44,7 +44,7 @@ from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
 PORT = int(os.environ.get('SANDBOX_PORT', '8003'))
-BEARER_KEY = os.environ.get('SANDBOX_BEARER_KEY', 'change-me')
+BEARER_KEY = os.environ.get('SANDBOX_BEARER_KEY', '').strip()
 # 子进程内存上限(字节);0=不限。仅 Unix 生效。
 MEM_LIMIT = int(os.environ.get('SANDBOX_MEM_LIMIT_BYTES', str(512 * 1024 * 1024)))
 
@@ -550,7 +550,7 @@ app = FastAPI(title='DataPilot sandbox', docs_url=None, redoc_url=None, openapi_
 
 
 def _auth(authorization: str = Header(default='')) -> None:
-    if not (authorization.startswith('Bearer ') and authorization[7:] == BEARER_KEY):
+    if not BEARER_KEY or not authorization.startswith('Bearer ') or not hmac.compare_digest(authorization[7:], BEARER_KEY):
         raise HTTPException(status_code=401, detail='unauthorized')
 
 

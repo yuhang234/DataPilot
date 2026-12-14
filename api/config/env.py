@@ -525,7 +525,7 @@ class SandboxSettings(BaseSettings):
 
     sandbox_enabled: bool = False  # SANDBOX_ENABLED(关=本地真实跑兜底)
     sandbox_api_url: str = 'http://datapilot-sandbox-dev:8003'  # SANDBOX_API_URL
-    sandbox_bearer_key: str = 'change-me'  # SANDBOX_BEARER_KEY
+    sandbox_bearer_key: str = ''  # SANDBOX_BEARER_KEY
     sandbox_timeout: int = 60  # SANDBOX_TIMEOUT(秒)
 
 
