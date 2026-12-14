@@ -24,7 +24,7 @@ def test_auth_rejects_incorrect_bearer_key(monkeypatch):
     assert exc.value.status_code == 401
 
 
-@pytest.mark.parametrize('authorization', ['', 'Basic configured-random-key', 'Bearer '])
+@pytest.mark.parametrize('authorization', ['', 'Basic configured-random-key', 'Bearer ', 'Bearer 密钥'])
 def test_auth_rejects_malformed_authorization(monkeypatch, authorization):
     monkeypatch.setattr(sandbox_app, 'BEARER_KEY', 'configured-random-key')
     with pytest.raises(sandbox_app.HTTPException) as exc:

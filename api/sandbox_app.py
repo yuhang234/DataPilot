@@ -550,7 +550,7 @@ app = FastAPI(title='DataPilot sandbox', docs_url=None, redoc_url=None, openapi_
 
 
 def _auth(authorization: str = Header(default='')) -> None:
-    if not BEARER_KEY or not authorization.startswith('Bearer ') or not hmac.compare_digest(authorization[7:], BEARER_KEY):
+    if not BEARER_KEY or not authorization.startswith('Bearer ') or not hmac.compare_digest(authorization[7:].encode('utf-8'), BEARER_KEY.encode('utf-8')):
         raise HTTPException(status_code=401, detail='unauthorized')
 
 
