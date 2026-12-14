@@ -88,7 +88,7 @@ services:
     command: uvicorn sandbox_app:app --host 0.0.0.0 --port 8003
     environment:
       - SANDBOX_PORT=8003
-      - SANDBOX_BEARER_KEY=${SANDBOX_BEARER_KEY:?Set SANDBOX_BEARER_KEY in .env}
+      - SANDBOX_BEARER_KEY=${SANDBOX_BEARER_KEY:-}
       - PYTHONDONTWRITEBYTECODE=1
       # 禁用 RLIMIT_AS(限的是虚拟地址空间,pandas/numpy 的 .so mmap 远超 RSS);真实内存由 mem_limit 兜底
       - SANDBOX_MEM_LIMIT_BYTES=0
