@@ -5,8 +5,9 @@ WORKDIR /app
 # 复制源代码
 COPY . .
 
-# 设置npm镜像源
-RUN npm config set registry https://registry.npmmirror.com
+# npm registry 可通过构建参数覆盖；默认保留国内镜像以兼容本地部署。
+ARG NPM_REGISTRY=https://registry.npmmirror.com
+RUN npm config set registry ${NPM_REGISTRY}
 
 # 安装依赖
 RUN npm install
