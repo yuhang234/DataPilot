@@ -29,6 +29,7 @@ worker 直跑,不经此服务。沙箱进程 env 为空、不持任何持久凭�
 from __future__ import annotations
 
 import contextlib
+import hmac
 import io
 import json
 import multiprocessing as mp
