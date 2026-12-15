@@ -6,7 +6,8 @@ WORKDIR /app
 COPY . .
 
 # 设置npm镜像源
-RUN npm config set registry https://registry.npmmirror.com
+ARG NPM_REGISTRY=https://registry.npmmirror.com
+RUN npm config set registry ${NPM_REGISTRY}
 
 # 安装依赖
 RUN npm install
