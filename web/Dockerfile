@@ -1,5 +1,6 @@
 # 构建阶段
-FROM node:18-slim AS builder
+# Current frontend dependencies require Node >=20.19; use the supported Node 22 LTS line.
+FROM node:22-slim AS builder
 WORKDIR /app
 
 # 复制源代码
