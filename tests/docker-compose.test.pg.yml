@@ -4,6 +4,9 @@ services:
     build:
       context: ../web
       dockerfile: Dockerfile
+      # CI uses the canonical registry to avoid mirror synchronization gaps.
+      args:
+        NPM_REGISTRY: https://registry.npmjs.org
     image: ruoyi-frontend:latest
     container_name: ruoyi-frontend-test
     ports:
