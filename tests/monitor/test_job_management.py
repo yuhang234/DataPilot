@@ -114,8 +114,7 @@ class JobManagementTest(BasePageTest):
         await self.search_job(job_name)
         row = self.page.locator('tbody tr').first
 
-        log_btn = row.locator('button').nth(4)
-        await log_btn.click()
+        await row.get_by_role('button', name='查看调度日志').click()
 
         # 等待跳转到日志页面 (实际上是 router push 到 /monitor/job-log)
         # 检查 URL
