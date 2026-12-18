@@ -67,7 +67,8 @@ class BulkImportReq(_Base):
 class RetrievalReq(_Base):
     query: str = Field(description='查询文本')
     dataset_ids: list[str] = Field(description='知识库 id 列表')
-    top_k: int = Field(default=5, description='返回条数')
+    # Bound fan-out and backend work: prevent invalid/negative or accidental huge retrieval requests.
+    top_k: int = Field(default=5, ge=1, le=100, description='返回条数(1-100)')
     retrieval_type: str = Field(default='hybrid', description='vector/keyword/hybrid')
     score_threshold: float = Field(default=0.0, description='分数阈值')
     rerank: bool = Field(default=False, description='是否重排')
