@@ -46,3 +46,12 @@ def test_docker_env_examples_disable_remote_sandbox_by_default(env_file):
 
     assert 'SANDBOX_ENABLED = false' in config
     assert "SANDBOX_BEARER_KEY = ''" in config
+
+
+def test_dev_compose_does_not_embed_sandbox_bearer_key():
+    """Development services must share only an explicitly configured key."""
+    compose_path = Path(__file__).resolve().parents[2] / 'docker-compose.dev.yml'
+    compose = compose_path.read_text(encoding='utf-8')
+
+    assert 'datapilot-sandbox-dev-key' not in compose
+    assert compose.count('SANDBOX_BEARER_KEY=${SANDBOX_BEARER_KEY:-}') == 3
