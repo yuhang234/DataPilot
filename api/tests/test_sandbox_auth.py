@@ -2,6 +2,7 @@
 
 import os
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -35,3 +36,13 @@ def test_auth_rejects_malformed_authorization(monkeypatch, authorization):
 def test_auth_accepts_configured_bearer_key(monkeypatch):
     monkeypatch.setattr(sandbox_app, 'BEARER_KEY', 'configured-random-key')
     assert sandbox_app._auth('Bearer configured-random-key') is None
+
+
+@pytest.mark.parametrize('env_file', ['.env.dockermy.example', '.env.dockerpg.example'])
+def test_docker_env_examples_disable_remote_sandbox_by_default(env_file):
+    """Docker examples must not enable remote execution without a configured key."""
+    config_path = Path(__file__).resolve().parents[1] / env_file
+    config = config_path.read_text(encoding='utf-8')
+
+    assert 'SANDBOX_ENABLED = false' in config
+    assert "SANDBOX_BEARER_KEY = ''" in config
