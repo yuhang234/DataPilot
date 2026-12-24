@@ -82,7 +82,7 @@ services:
       # 调试层代码沙箱(无状态远程执行器;沙箱 env 空,凭据随请求注入)
       - SANDBOX_ENABLED=true
       - SANDBOX_API_URL=http://datapilot-sandbox-dev:8003
-      - SANDBOX_BEARER_KEY=datapilot-sandbox-dev-key
+      - SANDBOX_BEARER_KEY=${SANDBOX_BEARER_KEY:-}
       - SANDBOX_TIMEOUT=60
     ports:
       - "9099:9099"                       # 直连后端（Swagger / 调试）
@@ -151,7 +151,7 @@ services:
       # 调试层代码沙箱(同后端)
       - SANDBOX_ENABLED=true
       - SANDBOX_API_URL=http://datapilot-sandbox-dev:8003
-      - SANDBOX_BEARER_KEY=datapilot-sandbox-dev-key
+      - SANDBOX_BEARER_KEY=${SANDBOX_BEARER_KEY:-}
       - SANDBOX_TIMEOUT=60
     depends_on:
       datapilot-mysql-dev:
@@ -180,7 +180,7 @@ services:
     command: uvicorn sandbox_app:app --host 0.0.0.0 --port 8003
     environment:
       - SANDBOX_PORT=8003
-      - SANDBOX_BEARER_KEY=datapilot-sandbox-dev-key   # 与 backend/worker 一致
+      - SANDBOX_BEARER_KEY=${SANDBOX_BEARER_KEY:-}   # 与 backend/worker 一致
       - PYTHONDONTWRITEBYTECODE=1
       # 禁用 RLIMIT_AS:它限的是虚拟地址空间,pandas/numpy/cryptography(akshare 依赖)的 .so
       # mmap 远超实际 RSS,512MB 会导致 "failed to map segment"。真实内存由容器 mem_limit(cgroup)兜底。
