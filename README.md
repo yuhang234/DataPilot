@@ -394,6 +394,7 @@ ruoyi dev test
 - 仓库只提交 `.example` 模板；`.env`、`api/.env.dev`、`api/.env.prod`、`api/.env.dockermy`、`api/.env.dockerpg` 等真实配置已被 `.gitignore` 排除。
 - 生产部署请务必替换 Compose 默认口令，并设置强随机 `JWT_SECRET_KEY`、`DATA_ENCRYPT_KEY`。
 - 沙箱容器运行于 `internal` 网络，默认无公网出口；如需访问外部数据源，请通过 `SANDBOX_EGRESS_ALLOW` 精确配置域名白名单。
+- 默认零配置部署允许沙箱服务以空认证密钥启动，但服务端会拒绝所有执行请求；启用 Docker 沙箱（设置 `SANDBOX_ENABLED=true`）前，必须在 `.env` 中配置独立、高熵的 `SANDBOX_BEARER_KEY`。服务端不会接受空密钥或内置默认密钥。
 - 开放 API 使用 API Token 鉴权；建议配合限流、IP 白名单与最小权限角色使用。
 - 若需公开仓库，请再次确认历史提交与配置文件中不含任何真实凭据。
 
