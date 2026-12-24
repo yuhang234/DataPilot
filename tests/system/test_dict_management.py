@@ -69,16 +69,11 @@ class DictManagementTest(BasePageTest):
 
     async def manage_dict_data(self, dict_type: str, data: dict) -> None:
         """管理字典数据"""
-        # 1. 进入字典数据页面
-        # 点击字典类型链接
-        row = self.page.locator('tbody tr').first
-        await row.get_by_role('link', name=dict_type).click()
+        # The dict type text opens a read-only drawer; use the row's 列表 action for CRUD.
+        row = self.page.locator('tbody tr').filter(has_text=dict_type).first
+        await row.get_by_role('button', name='列表').click()
 
-        # 等待页面切换（Playwright在SPA中通常不需要处理多标签页，除非新开tab）
-        # 这里是 router-link，应该是页内跳转
-        # 检查是否到了字典数据页面
-        # 或者等待URL变化，或者等待特定元素
-        # data.vue 有 "关闭" 按钮
+        # The data page exposes a close action after its route is opened.
         await self.wait_for_selector("button:has-text('关闭')", timeout=5000)
 
         # 2. 新增数据1 (正常)
