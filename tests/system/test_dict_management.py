@@ -1,7 +1,9 @@
 from datetime import datetime
 
+import re
+
 import pytest
-from playwright.async_api import async_playwright
+from playwright.async_api import async_playwright, expect
 
 from common.base_page_test import BasePageTest
 from common.config import Config
@@ -75,8 +77,14 @@ class DictManagementTest(BasePageTest):
         row = self.page.locator('tbody tr').first
         await row.get_by_role('button', name='列表').click()
 
-        # data.vue 页面提供“关闭”按钮，用于返回字典类型列表。
-        await self.wait_for_selector("button:has-text('关闭')", timeout=5000)
+        # 先确认 SPA 路由确实切换到字典数据页，再检查页面控件。
+        # 分开断言可区分导航失败与目标页面未正常挂载。
+        await expect(self.page).to_have_url(
+            re.compile(r".*/system/dict-data/index/\\d+$"), timeout=5000
+        )
+        await expect(
+            self.page.get_by_role("button", name="关闭", exact=True)
+        ).to_be_visible(timeout=5000)
 
         # 2. 新增数据1 (正常)
         await self.create_dict_data(data['dict_data_label_1'], data['dict_data_value_1'], '1', '主要(primary)')
