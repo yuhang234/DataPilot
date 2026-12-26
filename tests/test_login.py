@@ -158,8 +158,7 @@ async def test_protected_routes_require_auth() -> None:
 
         # 断言：应该重定向到登录页面或页面包含登录相关元素
         assert is_redirected_to_login or has_username_input or has_password_input or has_login_button, (
-            '未登录用户访问受保护页面时，没有重定向到登录页。'
-            f'当前路径: {urlsplit(current_url).path}'
+            f'未登录用户访问受保护页面时，没有重定向到登录页。当前路径: {urlsplit(current_url).path}'
         )
 
         await browser.close()
