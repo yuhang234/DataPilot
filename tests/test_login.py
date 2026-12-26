@@ -81,6 +81,8 @@ async def test_login_flow_with_playwright() -> None:
 
         # 等待页面加载
         await page.wait_for_selector('input[placeholder="账号"]')
+        # 等待后端验证码开关加载完毕，避免 captchaEnabled 初始值导致表单校验抢跑。
+        await page.locator('input[placeholder="验证码"]').wait_for(state='detached', timeout=10000)
 
         # 输入用户名和密码
         await page.fill('input[placeholder="账号"]', 'admin')
