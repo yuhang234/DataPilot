@@ -10,12 +10,12 @@ def _response(status_code: int, payload: dict) -> SimpleNamespace:
 
 
 def test_login_returns_token_without_printing_it(monkeypatch, capsys) -> None:
-    token = "test-bearer-token-canary"
-    helper = LoginHelper(base_url="http://frontend.test")
+    token = 'test-bearer-token-canary'
+    helper = LoginHelper(base_url='http://frontend.test')
     monkeypatch.setattr(
         helper.session,
-        "post",
-        lambda *args, **kwargs: _response(200, {"code": 200, "token": token}),
+        'post',
+        lambda *args, **kwargs: _response(200, {'code': 200, 'token': token}),
     )
 
     result = helper.login(max_retries=1)
@@ -24,27 +24,27 @@ def test_login_returns_token_without_printing_it(monkeypatch, capsys) -> None:
 
 
 @pytest.mark.parametrize(
-    ("status_code", "payload", "sensitive_values"),
+    ('status_code', 'payload', 'sensitive_values'),
     [
         (
             200,
-            {"code": 200, "data": {"private_value": "test-response-secret-canary"}},
-            ["test-response-secret-canary"],
+            {'code': 200, 'data': {'private_value': 'test-response-secret-canary'}},
+            ['test-response-secret-canary'],
         ),
         (
             200,
-            {"code": 500, "msg": "test-server-error-canary"},
-            ["test-server-error-canary"],
+            {'code': 500, 'msg': 'test-server-error-canary'},
+            ['test-server-error-canary'],
         ),
     ],
 )
 def test_login_failure_does_not_print_response_data(
     monkeypatch, capsys, status_code, payload, sensitive_values
 ) -> None:
-    helper = LoginHelper(base_url="http://frontend.test")
+    helper = LoginHelper(base_url='http://frontend.test')
     monkeypatch.setattr(
         helper.session,
-        "post",
+        'post',
         lambda *args, **kwargs: _response(status_code, payload),
     )
 
@@ -56,15 +56,15 @@ def test_login_failure_does_not_print_response_data(
 
 
 def test_login_http_error_does_not_print_response_body(monkeypatch, capsys) -> None:
-    response_body_canary = "test-http-response-secret-canary"
-    helper = LoginHelper(base_url="http://frontend.test")
+    response_body_canary = 'test-http-response-secret-canary'
+    helper = LoginHelper(base_url='http://frontend.test')
     monkeypatch.setattr(
         helper.session,
-        "post",
+        'post',
         lambda *args, **kwargs: SimpleNamespace(
             status_code=500,
             text=response_body_canary,
-            json=lambda: {"msg": response_body_canary},
+            json=lambda: {'msg': response_body_canary},
         ),
     )
 
