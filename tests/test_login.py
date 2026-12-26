@@ -1,6 +1,7 @@
+from urllib.parse import urlsplit
+
 import pytest
 from playwright.async_api import async_playwright
-from urllib.parse import urlsplit
 
 from common.config import Config
 from common.login_helper import LoginHelper
