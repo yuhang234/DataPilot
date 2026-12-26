@@ -18,9 +18,7 @@ def test_login_returns_token_without_printing_it(monkeypatch, capsys) -> None:
         lambda *args, **kwargs: _response(200, {"code": 200, "token": token}),
     )
 
-    result = helper.login(
-        username="test-user", password="test-password", max_retries=1
-    )
+    result = helper.login(max_retries=1)
     assert result == token
     assert token not in capsys.readouterr().out
 
@@ -50,9 +48,7 @@ def test_login_failure_does_not_print_response_data(
         lambda *args, **kwargs: _response(status_code, payload),
     )
 
-    result = helper.login(
-        username="test-user", password="test-password", max_retries=1
-    )
+    result = helper.login(max_retries=1)
     assert result is None
     output = capsys.readouterr().out
     for sensitive_value in sensitive_values:
@@ -72,8 +68,6 @@ def test_login_http_error_does_not_print_response_body(monkeypatch, capsys) -> N
         ),
     )
 
-    result = helper.login(
-        username="test-user", password="test-password", max_retries=1
-    )
+    result = helper.login(max_retries=1)
     assert result is None
     assert response_body_canary not in capsys.readouterr().out
