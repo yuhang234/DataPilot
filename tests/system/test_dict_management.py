@@ -1,7 +1,8 @@
+import re
 from datetime import datetime
 
 import pytest
-from playwright.async_api import async_playwright
+from playwright.async_api import async_playwright, expect
 
 from common.base_page_test import BasePageTest
 from common.config import Config
@@ -70,16 +71,15 @@ class DictManagementTest(BasePageTest):
     async def manage_dict_data(self, dict_type: str, data: dict) -> None:
         """管理字典数据"""
         # 1. 进入字典数据页面
-        # 点击字典类型链接
+        # 点击操作列中的“列表”按钮，进入可编辑的字典数据路由页。
+        # 字典类型文本本身打开的是只读预览抽屉，不支持后续 CRUD 操作。
         row = self.page.locator('tbody tr').first
-        await row.get_by_role('link', name=dict_type).click()
+        await row.get_by_role('button', name='列表').click()
 
-        # 等待页面切换（Playwright在SPA中通常不需要处理多标签页，除非新开tab）
-        # 这里是 router-link，应该是页内跳转
-        # 检查是否到了字典数据页面
-        # 或者等待URL变化，或者等待特定元素
-        # data.vue 有 "关闭" 按钮
-        await self.wait_for_selector("button:has-text('关闭')", timeout=5000)
+        # 先确认 SPA 路由确实切换到字典数据页，再检查页面控件。
+        # 分开断言可区分导航失败与目标页面未正常挂载。
+        await expect(self.page).to_have_url(re.compile(r'.*/system/dict-data/index/\d+$'), timeout=5000)
+        await expect(self.page.get_by_role('button', name='关闭', exact=True)).to_be_visible(timeout=5000)
 
         # 2. 新增数据1 (正常)
         await self.create_dict_data(data['dict_data_label_1'], data['dict_data_value_1'], '1', '主要(primary)')
