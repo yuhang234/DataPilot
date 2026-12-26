@@ -108,8 +108,7 @@ async def test_login_flow_with_playwright() -> None:
             # 检查是否有错误消息
             error_message = await page.query_selector('.el-message')
             if error_message:
-                error_text = await error_message.text_content()
-                print(f'登录失败: {error_text}')
+                # Do not print UI text: server messages may contain personal or sensitive data.
                 success = False
             else:
                 success = False
@@ -159,7 +158,8 @@ async def test_protected_routes_require_auth() -> None:
 
         # 断言：应该重定向到登录页面或页面包含登录相关元素
         assert is_redirected_to_login or has_username_input or has_password_input or has_login_button, (
-            f'未登录用户访问受保护页面时，没有重定向到登录页。当前URL: {current_url}, 页面内容: {await page.content()}'
+            '未登录用户访问受保护页面时，没有重定向到登录页。'
+            f'当前路径: {urlsplit(current_url).path}'
         )
 
         await browser.close()
