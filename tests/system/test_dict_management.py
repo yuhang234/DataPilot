@@ -75,9 +75,7 @@ class DictManagementTest(BasePageTest):
         await row.get_by_role('button', name='列表').click()
 
         # The data page exposes a close action after its route is opened.
-        await expect(self.page).to_have_url(
-            re.compile(r'.*/system/dict-data/index/\d+$'), timeout=5000
-        )
+        await expect(self.page).to_have_url(re.compile(r'.*/system/dict-data/index/\d+$'), timeout=5000)
         await expect(self.page.get_by_role('button', name='关闭', exact=True)).to_be_visible(timeout=5000)
         # 2. 新增数据1 (正常)
         await self.create_dict_data(data['dict_data_label_1'], data['dict_data_value_1'], '1', '主要(primary)')
