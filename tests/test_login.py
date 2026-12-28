@@ -1,3 +1,5 @@
+from urllib.parse import urlsplit
+
 import pytest
 from playwright.async_api import async_playwright
 
@@ -65,26 +67,33 @@ async def test_login_flow_with_playwright() -> None:
         browser = await p.chromium.launch(headless=True)
         page = await browser.new_page()
 
+        login_responses: list[tuple[str, int]] = []
+
+        def record_login_response(response) -> None:
+            parsed_url = urlsplit(response.url)
+            if response.request.method == 'POST' and parsed_url.path.rstrip('/').endswith('/login'):
+                # 只记录路径和 HTTP 状态码，不读取响应体、请求头或认证数据。
+                login_responses.append((parsed_url.path, response.status))
+
+        page.on('response', record_login_response)
+
         # 访问登录页面
         await page.goto(Config.frontend_url + '/login')
 
-        # 等待页面加载
+        # 等待登录页异步读取后端验证码开关。
+        # 测试栈通过 disable_captcha.sql 关闭验证码；若不等待该请求，
+        # 前端初始 captchaEnabled=true 会暂时要求验证码，表单校验会阻止登录请求。
         await page.wait_for_selector('input[placeholder="账号"]')
+        await page.locator('input[placeholder="验证码"]').wait_for(state='detached', timeout=10000)
 
         # 输入用户名和密码
         await page.fill('input[placeholder="账号"]', 'admin')
         await page.fill('input[placeholder="密码"]', 'admin123')
 
         # 在测试环境中验证码已禁用，所以不需要处理验证码
-        # 直接点击登录按钮
-        # 尝试多种可能的选择器
-        try:
-            await page.click('button:has-text("登录")')
-        except Exception:
-            try:
-                await page.click('button[type="submit"]')
-            except Exception:
-                await page.click('button.el-button')
+        # Use the credential form's exact accessible name. A broad text match for
+        # "登录" also matches the separate "使用 GitHub 登录" OAuth button.
+        await page.get_by_role('button', name='登 录', exact=True).click()
 
         # 等待页面跳转或检查登录结果
         try:
@@ -92,16 +101,15 @@ async def test_login_flow_with_playwright() -> None:
             await page.wait_for_url('**/index**', timeout=10000)
             success = True
         except Exception:
-            # 检查是否有错误消息
-            error_message = await page.query_selector('.el-message')
-            if error_message:
-                error_text = await error_message.text_content()
-                print(f'登录失败: {error_text}')
-                success = False
-            else:
-                success = False
+            success = False
 
-        assert success, '登录应该成功'
+        if not success:
+            # 登录失败时只输出路径和状态码，不输出 UI 文本、响应正文、Cookie 或 Token。
+            raise AssertionError(
+                '登录应该成功; '
+                f'final_url={urlsplit(page.url).path}; '
+                f'login_responses={login_responses or "no matching POST response"}'
+            )
 
         await browser.close()
 
@@ -140,7 +148,7 @@ async def test_protected_routes_require_auth() -> None:
 
         # 断言：应该重定向到登录页面或页面包含登录相关元素
         assert is_redirected_to_login or has_username_input or has_password_input or has_login_button, (
-            f'未登录用户访问受保护页面时，没有重定向到登录页。当前URL: {current_url}, 页面内容: {await page.content()}'
+            f'未登录用户访问受保护页面时，没有重定向到登录页。当前路径: {urlsplit(current_url).path}'
         )
 
         await browser.close()
