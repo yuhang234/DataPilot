@@ -91,15 +91,9 @@ async def test_login_flow_with_playwright() -> None:
         await page.fill('input[placeholder="密码"]', 'admin123')
 
         # 在测试环境中验证码已禁用，所以不需要处理验证码
-        # 直接点击登录按钮
-        # 尝试多种可能的选择器
-        try:
-            await page.click('button:has-text("登录")')
-        except Exception:
-            try:
-                await page.click('button[type="submit"]')
-            except Exception:
-                await page.click('button.el-button')
+        # Use the credential form's exact accessible name. A broad text match for
+        # "登录" also matches the separate "使用 GitHub 登录" OAuth button.
+        await page.get_by_role('button', name='登 录', exact=True).click()
 
         # 等待页面跳转或检查登录结果
         try:
