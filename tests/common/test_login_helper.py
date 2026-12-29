@@ -1,4 +1,5 @@
 from unittest.mock import Mock
+from types import SimpleNamespace
 
 import pytest
 import requests
@@ -63,3 +64,21 @@ def test_login_does_not_log_raw_response_when_token_missing(monkeypatch, capsys)
     output = capsys.readouterr().out
     assert 'sensitive-token' not in output
     assert '响应中未找到token' in output
+
+
+def test_login_http_error_does_not_log_response_body(monkeypatch, capsys) -> None:
+    response_body_canary = 'test-http-response-secret-canary'
+    helper = LoginHelper()
+    monkeypatch.setattr(
+        helper.session,
+        'post',
+        lambda *args, **kwargs: SimpleNamespace(
+            status_code=500,
+            text=response_body_canary,
+            json=lambda: {'msg': response_body_canary},
+        ),
+    )
+
+    result = helper.login(max_retries=1)
+    assert result is None
+    assert response_body_canary not in capsys.readouterr().out
