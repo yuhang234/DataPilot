@@ -20,7 +20,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install ruff
+          pip install ruff pytest requests
 
       - name: Run linting
         run: |
@@ -31,3 +31,9 @@ jobs:
         run: |
           ruff format api --check
           ruff format tests --check
+
+      - name: Run login helper security regression tests
+        env:
+          PYTHONPATH: tests
+        run: |
+          pytest -q tests/common/test_login_helper.py
