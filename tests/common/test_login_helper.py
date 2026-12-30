@@ -38,6 +38,18 @@ def test_login_rejects_non_finite_or_non_positive_timeout(timeout: float) -> Non
         helper.login(timeout=timeout)
 
 
+def test_login_retries_after_connection_error(monkeypatch) -> None:
+    helper = LoginHelper()
+    response = Mock(status_code=200)
+    response.json.return_value = {'code': 200, 'token': 'test-token'}
+    post = Mock(side_effect=[requests.ConnectionError('temporary connection reset'), response])
+    monkeypatch.setattr(helper.session, 'post', post)
+
+    assert helper.login(max_retries=2) == 'test-token'
+    assert post.call_count == 2
+    assert all(call.kwargs['timeout'] == 15.0 for call in post.call_args_list)
+
+
 def test_login_does_not_log_server_error_message(monkeypatch, capsys) -> None:
     helper = LoginHelper()
     response = Mock(status_code=200)
