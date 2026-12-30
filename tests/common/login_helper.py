@@ -44,6 +44,11 @@ class LoginHelper:
             except requests.Timeout:
                 print('登录请求超时')
                 continue
+            except requests.ConnectionError:
+                # Connection resets/refusals can be transient in containerized CI.
+                # Do not log exception details because they may contain request data.
+                print('登录请求连接失败')
+                continue
 
             http_ok = 200
             if response.status_code == http_ok:
